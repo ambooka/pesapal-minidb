@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Console - MiniDB</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #e4e4e7;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #14b8a6, #0891b2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: #a1a1aa;
+            font-size: 0.9rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .card h2 {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: #14b8a6;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.5);
+            color: #22c55e;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 1rem;
+            resize: vertical;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #14b8a6;
+        }
+
+        button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 1rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #14b8a6, #0891b2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(20, 184, 166, 0.3);
+        }
+
+        nav {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+
+        nav a {
+            color: #a1a1aa;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        nav a:hover,
+        nav a.active {
+            color: #14b8a6;
+            background: rgba(20, 184, 166, 0.1);
+        }
+
+        .error {
+            background: rgba(220, 38, 38, 0.2);
+            border: 1px solid rgba(220, 38, 38, 0.3);
+            color: #f87171;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+
+        .success {
+            background: rgba(34, 197, 94, 0.2);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: #4ade80;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        th,
+        td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        th {
+            background: rgba(20, 184, 166, 0.2);
+            color: #14b8a6;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .examples {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .example-btn {
+            font-size: 0.75rem;
+            padding: 0.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #a1a1aa;
+            text-align: left;
+            font-family: monospace;
+        }
+
+        .example-btn:hover {
+            background: rgba(20, 184, 166, 0.1);
+            color: #14b8a6;
+            border-color: rgba(20, 184, 166, 0.3);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>💻 SQL Console</h1>
+            <p class="subtitle">Execute raw SQL queries on MiniDB</p>
+        </header>
+
+        <nav>
+            <a href="/">Tasks</a>
+            <a href="/sql" class="active">SQL Console</a>
+        </nav>
+
+        <div class="card">
+            <h2>📝 Enter SQL Query</h2>
+            <form method="GET" action="/sql">
+                <textarea name="query" rows="4" placeholder="SELECT * FROM tasks;">{{ query }}</textarea>
+                <button type="submit" class="btn-primary">▶ Execute</button>
+            </form>
+
+            <div class="examples">
+                <button class="example-btn" onclick="setQuery('SELECT * FROM tasks;')">SELECT * FROM tasks;</button>
+                <button class="example-btn"
+                    onclick="setQuery('SELECT id, title FROM tasks WHERE completed = FALSE;')">SELECT with
+                    WHERE</button>
+                <button class="example-btn"
+                    onclick="setQuery('INSERT INTO tasks VALUES (99, \\'Test\\', \\'Desc\\', FALSE, 1);')">INSERT
+                    example</button>
+                <button class="example-btn" onclick="setQuery('UPDATE tasks SET completed = TRUE WHERE id = 1;')">UPDATE
+                    example</button>
+            </div>
+        </div>
+
+        {% if error %}
+        <div class="error">
+            <strong>Error:</strong> {{ error }}
+        </div>
+        {% endif %}
+
+        {% if result %}
+        <div class="card">
+            <h2>📊 Results</h2>
+
+            {% if result.rows %}
+            <table>
+                <thead>
+                    <tr>
+                        {% for col in result.columns %}
+                        <th>{{ col }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in result.rows %}
+                    <tr>
+                        {% for col in result.columns %}
+                        <td>{{ row[col] if row[col] is not none else 'NULL' }}</td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% endif %}
+
+            <div class="success" style="margin-top: 1rem;">
+                {{ result.message }}
+            </div>
+        </div>
+        {% endif %}
+
+        <footer style="text-align: center; color: #71717a; font-size: 0.85rem; margin-top: 2rem;">
+            Built with ❤️ by Abdulrahman Ambooka | Powered by <strong>MiniDB</strong>
+        </footer>
+    </div>
+
+    <script>
+        function setQuery(sql) {
+            document.querySelector('textarea[name="query"]').value = sql;
+        }
+    </script>
+</body>
+
+</html>
