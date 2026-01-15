@@ -4,6 +4,7 @@ MiniDB Query Executor
 Executes parsed SQL statements against the database.
 """
 
+import re
 from typing import Any, Optional, Callable
 from .storage import Database, Table, StorageError
 from .types import Column, DataType
@@ -293,6 +294,12 @@ class Executor:
                 return left_val is not None and right_val is not None and left_val <= right_val
             elif op == ">=":
                 return left_val is not None and right_val is not None and left_val >= right_val
+            elif op == "LIKE":
+                if left_val is None or right_val is None:
+                    return False
+                # Convert SQL LIKE pattern to Regex
+                pattern = "^" + re.escape(str(right_val)).replace("%", ".*").replace("_", ".") + "$"
+                return bool(re.match(pattern, str(left_val), re.IGNORECASE))
             else:
                 raise ExecuteError(f"Unknown operator: {op}")
         

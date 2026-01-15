@@ -46,6 +46,7 @@ class TokenType(Enum):
     OFFSET = auto()
     TRUE = auto()
     FALSE = auto()
+    LIKE = auto()
     
     # Data types
     INTEGER = auto()
@@ -139,6 +140,7 @@ KEYWORDS = {
     "DOUBLE": TokenType.REAL,
     "BOOLEAN": TokenType.BOOLEAN,
     "BOOL": TokenType.BOOLEAN,
+    "LIKE": TokenType.LIKE,
 }
 
 

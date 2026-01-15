@@ -416,7 +416,7 @@ class Parser:
         left = self._parse_expr()
         
         if self._check(TokenType.EQUALS, TokenType.NOT_EQUALS, TokenType.LESS_THAN, 
-                       TokenType.GREATER_THAN, TokenType.LESS_EQUAL, TokenType.GREATER_EQUAL):
+                       TokenType.GREATER_THAN, TokenType.LESS_EQUAL, TokenType.GREATER_EQUAL, TokenType.LIKE):
             op_token = self._advance()
             right = self._parse_expr()
             return BinaryOp(left, op_token.value, right)
