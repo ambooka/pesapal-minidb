@@ -172,8 +172,8 @@ async def home(request: Request):
         "tables": get_table_info(),
         "total_rows": get_total_rows(),
         "calendar": get_calendar_data(),
-        "activity_log": ACTIVITY_LOG[:5],
-        "recent_queries": RECENT_QUERIES[:5],
+        "activity_log": ACTIVITY_LOG,  # Pass full log
+        "recent_queries": RECENT_QUERIES, # Pass full query history
         "message": None
     })
 
@@ -227,44 +227,16 @@ async def delete_task(task_id: int):
     return RedirectResponse(url="/", status_code=303)
 
 
-@app.get("/sql", response_class=HTMLResponse)
-async def sql_console(request: Request, query: str = ""):
-    """SQL console for raw queries."""
-    result = None
-    error = None
-    
-    if query:
-        try:
-            result = execute_sql(query)
-            if not result.success:
-                error = result.message
-            else:
-                # Save database after any successful query
-                db.save()
-        except HTTPException as e:
-            error = e.detail
-        except Exception as e:
-            error = str(e)
-    
-    return templates.TemplateResponse("sql.html", {
-        "request": request,
-        "query": query,
-        "result": result,
-        "error": error,
-        "tables": get_table_info()
-    })
+@app.get("/sql")
+async def sql_console():
+    """Redirect to SPA SQL console."""
+    return RedirectResponse(url="/#sql")
 
 
-@app.get("/tables", response_class=HTMLResponse)
-async def tables_page(request: Request):
-    """Tables management page."""
-    return templates.TemplateResponse("index.html", {
-        "request": request,
-        "tasks": [],
-        "tables": get_table_info(),
-        "total_rows": get_total_rows(),
-        "message": None
-    })
+@app.get("/tables")
+async def tables_page():
+    """Redirect to SPA Tables view."""
+    return RedirectResponse(url="/#tables")
 
 
 # API Endpoints
