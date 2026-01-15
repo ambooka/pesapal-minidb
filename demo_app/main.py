@@ -43,11 +43,65 @@ if not db.load():
     db.save()
 
 
+# ... imports remaining the same ...
+from datetime import datetime, timedelta
+import calendar
+
+# ... existing initialization ...
+
+# Global in-memory storage for recent activity (simple persistence for demo)
+# In a real app, this would be a table in MiniDB
+ACTIVITY_LOG = []
+RECENT_QUERIES = []
+
+def log_activity(action: str, details: str, icon_type: str = "info"):
+    """Log an activity."""
+    ACTIVITY_LOG.insert(0, {
+        "action": action,
+        "details": details,
+        "time": datetime.now().strftime("%H:%M"),
+        "timestamp": datetime.now(),
+        "type": icon_type
+    })
+    # Keep last 20 logs
+    if len(ACTIVITY_LOG) > 20:
+        ACTIVITY_LOG.pop()
+
+def log_query(query: str, duration: float):
+    """Log a recent query."""
+    RECENT_QUERIES.insert(0, {
+        "sql": query,
+        "duration": f"{duration:.3f}s",
+        "timestamp": datetime.now()
+    })
+    if len(RECENT_QUERIES) > 10:
+        RECENT_QUERIES.pop()
+
 def execute_sql(sql: str):
     """Execute SQL and return result."""
+    import time
+    start = time.time()
     try:
         stmt = Parser.parse_sql(sql)
         result = executor.execute(stmt)
+        duration = time.time() - start
+        
+        # Log successful query
+        log_query(sql, duration)
+        
+        # Log activity based on statement type
+        sql_upper = sql.strip().upper()
+        if sql_upper.startswith("CREATE"):
+             log_activity("Table Created", f"Executed {sql[:20]}...", "success")
+        elif sql_upper.startswith("INSERT"):
+             log_activity("Data Inserted", f"Added row to table", "warning")
+        elif sql_upper.startswith("UPDATE"):
+             log_activity("Data Updated", f"Modified records", "info")
+        elif sql_upper.startswith("DELETE"):
+             log_activity("Data Deleted", f"Removed records", "danger")
+        elif sql_upper.startswith("DROP"):
+             log_activity("Table Dropped", f"Dropped table", "danger")
+             
         return result
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
@@ -85,21 +139,41 @@ def get_total_rows():
             total += table.count()
     return total
 
+def get_calendar_data():
+    """Generate calendar data for the current month."""
+    now = datetime.now()
+    cal = calendar.monthcalendar(now.year, now.month)
+    month_name = now.strftime("%b %Y")
+    today = now.day
+    
+    # Flatten and Pad
+    # monthcalendar returns list of weeks (lists of 7 ints)
+    # 0 means day belongs to another month
+    
+    return {
+        "month": month_name,
+        "weeks": cal,
+        "today": today
+    }
 
 @app.get("/", response_class=HTMLResponse)
 async def home(request: Request):
     """Home page - dashboard view."""
-    result = execute_sql("SELECT * FROM tasks;")
-    tasks = result.rows if result.success else []
-    
-    # Sort by priority (high to low) then by completion status
-    tasks.sort(key=lambda t: (t.get("completed", False), -(t.get("priority", 0) or 0)))
-    
+    try:
+        result = execute_sql("SELECT * FROM tasks;")
+        tasks = result.rows if result.success else []
+        tasks.sort(key=lambda t: (t.get("completed", False), -(t.get("priority", 0) or 0)))
+    except:
+        tasks = []
+
     return templates.TemplateResponse("index.html", {
         "request": request,
         "tasks": tasks,
         "tables": get_table_info(),
         "total_rows": get_total_rows(),
+        "calendar": get_calendar_data(),
+        "activity_log": ACTIVITY_LOG[:5],
+        "recent_queries": RECENT_QUERIES[:5],
         "message": None
     })
 

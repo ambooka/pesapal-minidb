@@ -6,7 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SQL Console - MiniDB</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
     <style>
+        /* Reuse styles from index.html */
         * {
             margin: 0;
             padding: 0;
@@ -38,9 +40,9 @@
             z-index: 0;
         }
 
-        /* Sidebar */
+        /* Sidebar Styles */
         .sidebar {
-            width: 220px;
+            width: 240px;
             background: #fff;
             padding: 24px 16px;
             display: flex;
@@ -69,7 +71,7 @@
             justify-content: center;
             color: white;
             font-weight: 700;
-            font-size: 18px;
+            font-size: 24px;
         }
 
         .logo-text {
@@ -110,10 +112,17 @@
             color: #dd6b20;
         }
 
+        .nav-link.active .nav-icon {
+            color: #dd6b20;
+        }
+
         .nav-icon {
-            font-size: 18px;
+            font-size: 20px;
             width: 24px;
             text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
         /* Main Content */
@@ -135,6 +144,9 @@
             font-size: 24px;
             font-weight: 700;
             color: #2d3748;
+            display: flex;
+            align-items: center;
+            gap: 12px;
         }
 
         .header-actions {
@@ -153,9 +165,16 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 18px;
+            font-size: 20px;
             color: #718096;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            transition: all 0.2s;
+        }
+
+        .notification-btn:hover {
+            color: #dd6b20;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transform: translateY(-2px);
         }
 
         .user-avatar {
@@ -198,6 +217,13 @@
             border-radius: 16px;
             padding: 20px;
             margin-bottom: 16px;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .sql-console:focus-within {
+            border-color: #4a5568;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
         }
 
         .sql-console textarea {
@@ -315,6 +341,9 @@
             padding: 16px 20px;
             border-radius: 12px;
             font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
         }
 
         .success-message {
@@ -324,6 +353,9 @@
             padding: 16px 20px;
             border-radius: 12px;
             font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
         }
 
         /* Results Table */
@@ -373,10 +405,6 @@
         }
 
         /* Schema Display */
-        .schema-section {
-            margin-top: 24px;
-        }
-
         .schema-table {
             background: #f7fafc;
             border-radius: 12px;
@@ -392,10 +420,6 @@
             display: flex;
             align-items: center;
             gap: 8px;
-        }
-
-        .schema-table-name::before {
-            content: '📁';
         }
 
         .schema-columns {
@@ -425,7 +449,7 @@
         /* Dashboard Grid */
         .sql-grid {
             display: grid;
-            grid-template-columns: 1fr 320px;
+            grid-template-columns: 1fr 340px;
             gap: 24px;
         }
 
@@ -435,9 +459,24 @@
             }
         }
 
-        @media (max-width: 768px) {
+        @media (max-width: 900px) {
             .sidebar {
+                width: 80px;
+                padding: 24px 12px;
+            }
+
+            .sidebar .nav-link span:last-child,
+            .sidebar .logo-text {
                 display: none;
+            }
+
+            .sidebar .nav-link {
+                justify-content: center;
+                padding: 12px;
+            }
+
+            .sidebar .logo {
+                justify-content: center;
             }
         }
     </style>
@@ -448,51 +487,51 @@
         <!-- Sidebar -->
         <aside class="sidebar">
             <div class="logo">
-                <div class="logo-icon">M</div>
+                <div class="logo-icon"><i class="ri-database-2-fill"></i></div>
                 <span class="logo-text">MiniDB</span>
             </div>
 
             <ul class="nav-menu">
                 <li class="nav-item">
                     <a href="/" class="nav-link">
-                        <span class="nav-icon">📊</span>
-                        Dashboard
+                        <span class="nav-icon"><i class="ri-dashboard-line"></i></span>
+                        <span>Dashboard</span>
                     </a>
                 </li>
                 <li class="nav-item">
                     <a href="/tables" class="nav-link">
-                        <span class="nav-icon">📁</span>
-                        Tables
+                        <span class="nav-icon"><i class="ri-table-line"></i></span>
+                        <span>Tables</span>
                     </a>
                 </li>
                 <li class="nav-item">
                     <a href="/sql" class="nav-link active">
-                        <span class="nav-icon">💻</span>
-                        SQL Console
+                        <span class="nav-icon"><i class="ri-terminal-box-line"></i></span>
+                        <span>SQL Console</span>
                     </a>
                 </li>
                 <li class="nav-item">
                     <a href="#" class="nav-link">
-                        <span class="nav-icon">📅</span>
-                        Query History
+                        <span class="nav-icon"><i class="ri-history-line"></i></span>
+                        <span>History</span>
                     </a>
                 </li>
                 <li class="nav-item">
                     <a href="#" class="nav-link">
-                        <span class="nav-icon">⏱️</span>
-                        Performance
+                        <span class="nav-icon"><i class="ri-speed-line"></i></span>
+                        <span>Performance</span>
                     </a>
                 </li>
                 <li class="nav-item">
                     <a href="#" class="nav-link">
-                        <span class="nav-icon">📈</span>
-                        Reports
+                        <span class="nav-icon"><i class="ri-file-chart-line"></i></span>
+                        <span>Reports</span>
                     </a>
                 </li>
                 <li class="nav-item">
                     <a href="#" class="nav-link">
-                        <span class="nav-icon">⚙️</span>
-                        Settings
+                        <span class="nav-icon"><i class="ri-settings-4-line"></i></span>
+                        <span>Settings</span>
                     </a>
                 </li>
             </ul>
@@ -501,9 +540,9 @@
         <!-- Main Content -->
         <main class="main-content">
             <header class="header">
-                <h1 class="page-title">💻 SQL Console</h1>
+                <h1 class="page-title"><i class="ri-terminal-box-fill" style="color: #dd6b20;"></i> SQL Console</h1>
                 <div class="header-actions">
-                    <button class="notification-btn">🔔</button>
+                    <button class="notification-btn"><i class="ri-notification-3-line"></i></button>
                     <div class="user-avatar">AA</div>
                 </div>
             </header>
@@ -521,15 +560,14 @@
                         </p>
 
                         <div class="quick-queries">
-                            <button class="quick-query" onclick="setQuery('SELECT * FROM tasks;')">SELECT * FROM
-                                tasks;</button>
+                            <button class="quick-query" onclick="setQuery('SELECT * FROM tasks;')">SELECT *</button>
                             <button class="quick-query"
-                                onclick="setQuery('SELECT id, title FROM tasks WHERE completed = FALSE;')">SELECT with
+                                onclick="setQuery('SELECT id, title FROM tasks WHERE completed = FALSE;')">SELECT ...
                                 WHERE</button>
                             <button class="quick-query"
-                                onclick="setQuery('INSERT INTO tasks VALUES (99, \\'Test Task\\', \\'Description\\', FALSE, 2);')">INSERT</button>
+                                onclick="setQuery('INSERT INTO tasks VALUES (99, \\'Task\\', \\'Desc\\', FALSE, 2);')">INSERT</button>
                             <button class="quick-query"
-                                onclick="setQuery('CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, email TEXT UNIQUE);')">CREATE
+                                onclick="setQuery('CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT UNIQUE);')">CREATE
                                 TABLE</button>
                         </div>
 
@@ -538,9 +576,11 @@
                                 <textarea name="query" placeholder="-- Enter your SQL query here
 SELECT * FROM tasks;">{{ query }}</textarea>
                                 <div class="console-actions">
-                                    <button type="submit" class="btn btn-primary">▶ Execute Query</button>
+                                    <button type="submit" class="btn btn-primary"><i class="ri-play-fill"></i> Execute
+                                        Query</button>
                                     <button type="button" class="btn btn-secondary"
-                                        onclick="document.querySelector('textarea').value = ''">Clear</button>
+                                        onclick="document.querySelector('textarea').value = ''"><i
+                                            class="ri-eraser-line"></i> Clear</button>
                                 </div>
                             </div>
                         </form>
@@ -550,7 +590,10 @@ SELECT * FROM tasks;">{{ query }}</textarea>
                     {% if error %}
                     <div class="card">
                         <div class="error-message">
-                            <strong>❌ Error:</strong> {{ error }}
+                            <i class="ri-error-warning-fill" style="font-size: 20px;"></i>
+                            <div>
+                                <strong>Error:</strong> {{ error }}
+                            </div>
                         </div>
                     </div>
                     {% endif %}
@@ -558,7 +601,7 @@ SELECT * FROM tasks;">{{ query }}</textarea>
                     {% if result %}
                     <div class="card">
                         <div class="results-header">
-                            <h2 class="card-title">📊 Query Results</h2>
+                            <h2 class="card-title">Query Results</h2>
                             <span class="results-count"><strong>{{ result.rows|length }}</strong> row(s) returned</span>
                         </div>
 
@@ -596,7 +639,8 @@ SELECT * FROM tasks;">{{ query }}</textarea>
                         {% endif %}
 
                         <div class="success-message" style="margin-top: 16px;">
-                            ✅ {{ result.message }}
+                            <i class="ri-checkbox-circle-fill" style="font-size: 20px;"></i>
+                            {{ result.message }}
                         </div>
                     </div>
                     {% endif %}
@@ -606,12 +650,13 @@ SELECT * FROM tasks;">{{ query }}</textarea>
                 <div class="sql-sidebar">
                     <div class="card">
                         <div class="card-header">
-                            <h2 class="card-title">📚 Database Schema</h2>
+                            <h2 class="card-title">Database Schema</h2>
                         </div>
 
                         {% for table in tables %}
                         <div class="schema-table">
-                            <div class="schema-table-name">{{ table.name }} ({{ table.rows }} rows)</div>
+                            <div class="schema-table-name"><i class="ri-table-2" style="color: #718096"></i> {{
+                                table.name }} ({{ table.rows }} rows)</div>
                             <div class="schema-columns">
                                 {% for col in table.columns %}
                                 <span class="schema-column">
@@ -634,16 +679,34 @@ SELECT * FROM tasks;">{{ query }}</textarea>
 
                     <div class="card">
                         <div class="card-header">
-                            <h2 class="card-title">📖 SQL Reference</h2>
+                            <h2 class="card-title">SQL Reference</h2>
                         </div>
 
-                        <div style="font-size: 12px; color: #4a5568; line-height: 1.8;">
-                            <p><strong style="color: #805ad5;">CREATE TABLE</strong> name (col TYPE)</p>
-                            <p><strong style="color: #38a169;">INSERT INTO</strong> table VALUES (...)</p>
-                            <p><strong style="color: #3182ce;">SELECT</strong> * FROM table WHERE ...</p>
-                            <p><strong style="color: #dd6b20;">UPDATE</strong> table SET col = val</p>
-                            <p><strong style="color: #e53e3e;">DELETE FROM</strong> table WHERE ...</p>
-                            <p><strong style="color: #667eea;">JOIN</strong> t1 ON t1.id = t2.fk</p>
+                        <div style="font-size: 13px; color: #4a5568; line-height: 2;">
+                            <div style="display: flex; gap: 8px;">
+                                <span style="color: #805ad5; font-weight: 600; width: 60px;">CREATE</span>
+                                <span>TABLE name (col TYPE)</span>
+                            </div>
+                            <div style="display: flex; gap: 8px;">
+                                <span style="color: #38a169; font-weight: 600; width: 60px;">INSERT</span>
+                                <span>INTO table VALUES (...)</span>
+                            </div>
+                            <div style="display: flex; gap: 8px;">
+                                <span style="color: #3182ce; font-weight: 600; width: 60px;">SELECT</span>
+                                <span>* FROM table WHERE ...</span>
+                            </div>
+                            <div style="display: flex; gap: 8px;">
+                                <span style="color: #dd6b20; font-weight: 600; width: 60px;">UPDATE</span>
+                                <span>table SET col = val</span>
+                            </div>
+                            <div style="display: flex; gap: 8px;">
+                                <span style="color: #e53e3e; font-weight: 600; width: 60px;">DELETE</span>
+                                <span>FROM table WHERE ...</span>
+                            </div>
+                            <div style="display: flex; gap: 8px;">
+                                <span style="color: #667eea; font-weight: 600; width: 60px;">JOIN</span>
+                                <span>t1 ON t1.id = t2.fk</span>
+                            </div>
                         </div>
                     </div>
                 </div>
