@@ -31,16 +31,23 @@ The new web interface is a fully responsive Single-Page Application:
 ## 📸 Visual Tour
 
 ### 1. The Dashboard
-*Add a screenshot here showing the 3-column layout with Stats, Task List, and Calendar.*
-`![Dashboard Screenshot](docs/dashboard.png)`
+**Premium Interface**: Real-time stats, task management, and calendar.
+![Dashboard](screenshots/dashboard.jpeg)
 
 ### 2. SQL Console
-*Add a screenshot here showing the terminal executing a query.*
-`![SQL Console Screenshot](docs/sql_console.png)`
+**Interactive Terminal**: Execute queries with syntax highlighting and instant results.
+![SQL Console](screenshots/console.jpeg)
 
-### 3. Interactive Schema
-*Add a screenshot here showing the Tables card view.*
-`![Tables Screenshot](docs/tables.png)`
+### 3. Schema Inspector
+**Tables View**: clean card-based layout to explore your database structure.
+![Tables](screenshots/tables.jpeg)
+
+### 4. Other Views
+| History | Settings |
+|:---:|:---:|
+| ![History](screenshots/history.jpeg) | ![Settings](screenshots/settings.jpeg) |
+
+*Also available: **Dark Mode** support and **Floating Action Button** for adding tasks.*
 
 ---
 
