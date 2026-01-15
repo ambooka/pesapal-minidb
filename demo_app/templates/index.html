@@ -1,14 +1,35 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MiniDB Dashboard</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
     <style>
-        /* Base Styles */
+        :root {
+            --primary: #dd6b20;
+            --primary-grad: linear-gradient(135deg, #dd6b20, #ed8936);
+            --bg-body: #f5f7fa;
+            --bg-card: #ffffff;
+            --text-main: #2d3748;
+            --text-light: #718096;
+            --border: #e2e8f0;
+            --hover: #f7fafc;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #171923;
+            --bg-card: #2d3748;
+            --text-main: #f7fafc;
+            --text-light: #a0aec0;
+            --border: #4a5568;
+            --hover: #2c313d;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -16,66 +37,49 @@
         }
 
         body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
-            min-height: 100vh;
-            color: #2d3748;
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-body);
+            color: var(--text-main);
+            height: 100vh;
             overflow: hidden;
-            /* SPA: App container handles scroll */
+            transition: background 0.3s, color 0.3s;
         }
 
         .app-container {
             display: flex;
-            height: 100vh;
-            width: 100vw;
-            position: relative;
+            height: 100%;
         }
 
         /* Sidebar */
         .sidebar {
             width: 260px;
-            background: #fff;
+            background: var(--bg-card);
             padding: 24px 16px;
             display: flex;
             flex-direction: column;
-            border-right: 1px solid #e2e8f0;
+            border-right: 1px solid var(--border);
             z-index: 10;
+            transition: background 0.3s, border-color 0.3s;
         }
 
         .logo {
             display: flex;
             align-items: center;
             gap: 12px;
-            padding: 8px 12px;
-            margin-bottom: 32px;
+            margin-bottom: 40px;
+            padding: 0 12px;
         }
 
         .logo-icon {
             width: 40px;
             height: 40px;
             background: linear-gradient(135deg, #667eea, #764ba2);
-            border-radius: 10px;
+            border-radius: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
             color: white;
-            font-weight: 700;
             font-size: 24px;
-        }
-
-        .logo-text {
-            font-size: 20px;
-            font-weight: 700;
-            color: #2d3748;
-        }
-
-        .nav-menu {
-            list-style: none;
-            flex: 1;
-        }
-
-        .nav-item {
-            margin-bottom: 4px;
         }
 
         .nav-link {
@@ -84,52 +88,43 @@
             gap: 12px;
             padding: 12px 16px;
             border-radius: 12px;
-            color: #718096;
+            color: var(--text-light);
             text-decoration: none;
-            font-size: 14px;
             font-weight: 500;
-            transition: all 0.2s;
+            margin-bottom: 4px;
             cursor: pointer;
+            transition: all 0.2s;
         }
 
         .nav-link:hover {
-            background: #f7fafc;
-            color: #2d3748;
+            background: var(--hover);
+            color: var(--text-main);
         }
 
         .nav-link.active {
-            background: linear-gradient(135deg, #fff5eb, #feebc8);
-            color: #dd6b20;
+            background: rgba(221, 107, 32, 0.1);
+            color: var(--primary);
         }
 
-        .nav-link.active .nav-icon {
-            color: #dd6b20;
+        .nav-link.active i {
+            color: var(--primary);
         }
 
-        .nav-icon {
-            font-size: 20px;
-            width: 24px;
-            text-align: center;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        /* Main Content & SPA Views */
+        /* Main Content */
         .main-content {
             flex: 1;
-            padding: 24px;
+            padding: 32px;
             overflow-y: auto;
             position: relative;
         }
 
         .view-section {
             display: none;
-            animation: fadeIn 0.3s ease;
         }
 
         .view-section.active {
             display: block;
+            animation: fadeIn 0.3s ease;
         }
 
         @keyframes fadeIn {
@@ -144,76 +139,32 @@
             }
         }
 
-        /* Header */
+        /* UI Elements */
+        .card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            margin-bottom: 24px;
+            transition: background 0.3s, border-color 0.3s;
+        }
+
         .header {
             display: flex;
-            align-items: center;
             justify-content: space-between;
+            align-items: center;
             margin-bottom: 24px;
         }
 
-        .search-box {
+        .card-header {
             display: flex;
+            justify-content: space-between;
             align-items: center;
-            background: #fff;
-            border-radius: 12px;
-            padding: 12px 20px;
-            width: 300px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-            color: #a0aec0;
+            margin-bottom: 20px;
         }
 
-        .search-box input {
-            border: none;
-            outline: none;
-            flex: 1;
-            font-size: 14px;
-            color: #4a5568;
-            margin-left: 10px;
-        }
-
-        .header-actions {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-        }
-
-        .notification-btn {
-            width: 44px;
-            height: 44px;
-            background: #fff;
-            border: none;
-            border-radius: 12px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 20px;
-            color: #718096;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-            transition: all 0.2s;
-        }
-
-        .notification-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-            color: #dd6b20;
-        }
-
-        .user-avatar {
-            width: 44px;
-            height: 44px;
-            border-radius: 12px;
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        /* 3-Column Dashboard Grid */
+        /* Dashboard Layout */
         .dashboard-grid {
             display: grid;
             grid-template-columns: 1fr 1fr 340px;
@@ -233,99 +184,9 @@
             }
         }
 
-        @media (max-width: 900px) {
-            .dashboard-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .column-right {
-                grid-column: span 1;
-                grid-template-columns: 1fr;
-            }
-        }
-
-        /* Cards */
-        .card {
-            background: #fff;
-            border-radius: 20px;
-            padding: 24px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
-            margin-bottom: 24px;
-        }
-
-        .card-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 20px;
-        }
-
-        .card-title {
-            font-size: 16px;
-            font-weight: 600;
-            color: #2d3748;
-        }
-
-        .card-subtitle {
-            font-size: 12px;
-            color: #a0aec0;
-            margin-top: 4px;
-        }
-
-        /* Premium Dashboard Components */
-        .db-header {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            margin-bottom: 20px;
-        }
-
-        .db-icon {
-            width: 54px;
-            height: 54px;
-            border-radius: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 28px;
-        }
-
-        .db-icon.tables {
-            background: linear-gradient(135deg, #e6fffa, #b2f5ea);
-            color: #319795;
-        }
-
-        .db-icon.queries {
-            background: linear-gradient(135deg, #ebf8ff, #bee3f8);
-            color: #3182ce;
-        }
-
-        .db-info h3 {
-            font-size: 18px;
-            font-weight: 600;
-            color: #2d3748;
-        }
-
-        .db-info p {
-            font-size: 13px;
-            color: #a0aec0;
-        }
-
-        .db-actions {
-            margin-left: auto;
-            display: flex;
-            gap: 8px;
-        }
-
-        .badges {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-bottom: 16px;
-        }
-
+        /* Components */
         .badge {
-            padding: 6px 12px;
+            padding: 4px 10px;
             border-radius: 20px;
             font-size: 11px;
             font-weight: 600;
@@ -333,76 +194,45 @@
         }
 
         .badge-outline {
-            border: 1.5px solid #e2e8f0;
-            color: #718096;
+            border: 1px solid var(--border);
+            color: var(--text-light);
         }
 
-        .badge-primary {
-            background: linear-gradient(135deg, #fbd38d, #f6ad55);
-            color: #744210;
-        }
-
-        .progress-section {
-            margin-bottom: 20px;
-        }
-
-        .progress-label {
+        .fab {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--primary-grad);
+            color: white;
             display: flex;
-            justify-content: space-between;
-            font-size: 13px;
-            margin-bottom: 8px;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 4px 15px rgba(221, 107, 32, 0.4);
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 50;
         }
 
-        .progress-bar {
-            height: 8px;
-            background: #e2e8f0;
-            border-radius: 4px;
-            overflow: hidden;
+        .fab:hover {
+            transform: translateY(-4px) rotate(90deg);
+            box-shadow: 0 8px 25px rgba(221, 107, 32, 0.6);
         }
 
-        .progress-fill {
+        /* Tables & Lists */
+        .table-card {
+            display: flex;
+            flex-direction: column;
             height: 100%;
-            background: linear-gradient(135deg, #48bb78, #38a169);
-            border-radius: 4px;
-            transition: width 0.3s ease;
+            transition: transform 0.2s;
         }
 
-        .tags {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 12px;
-        }
-
-        .tag {
-            padding: 6px 12px;
-            border-radius: 8px;
-            font-size: 11px;
-            font-weight: 600;
-        }
-
-        .tag-blue {
-            background: #ebf8ff;
-            color: #3182ce;
-        }
-
-        .tag-purple {
-            background: #faf5ff;
-            color: #805ad5;
-        }
-
-        .tag-green {
-            background: #f0fff4;
-            color: #38a169;
-        }
-
-        .tag-orange {
-            background: #fffaf0;
-            color: #dd6b20;
-        }
-
-        /* Task List (Premium) */
-        .task-list {
-            list-style: none;
+        .table-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
         }
 
         .task-item {
@@ -410,127 +240,32 @@
             align-items: center;
             gap: 16px;
             padding: 16px 0;
-            border-bottom: 1px solid #f0f4f8;
-            transition: all 0.2s;
-        }
-
-        .task-item:hover {
-            transform: translateX(4px);
-        }
-
-        .task-item:last-child {
-            border-bottom: none;
-        }
-
-        .task-number {
-            width: 32px;
-            height: 32px;
-            background: #f7fafc;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 12px;
-            font-weight: 600;
-            color: #718096;
-        }
-
-        .task-content {
-            flex: 1;
-        }
-
-        .task-title {
-            font-size: 14px;
-            color: #2d3748;
-            font-weight: 600;
-            margin-bottom: 4px;
-        }
-
-        .task-title.completed {
-            text-decoration: line-through;
-            color: #a0aec0;
-        }
-
-        .task-meta {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .task-meta-item {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            font-size: 12px;
-            color: #a0aec0;
+            border-bottom: 1px solid var(--border);
         }
 
         .task-check {
             width: 24px;
             height: 24px;
             border-radius: 50%;
-            border: 2px solid #e2e8f0;
+            border: 2px solid var(--border);
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            transition: all 0.2s;
-            background: white;
-            color: transparent;
+            background: transparent;
         }
 
         .task-check:hover {
-            border-color: #48bb78;
+            border-color: var(--primary);
         }
 
         .task-check.checked {
-            background: #48bb78;
-            border-color: #48bb78;
+            background: var(--primary);
+            border-color: var(--primary);
             color: white;
         }
 
-        /* Calendar */
-        .calendar-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 20px;
-        }
-
-        .calendar-title {
-            font-size: 18px;
-            font-weight: 700;
-            color: #2d3748;
-        }
-
-        .calendar-nav {
-            display: flex;
-            gap: 8px;
-        }
-
-        .calendar-nav button {
-            width: 32px;
-            height: 32px;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 18px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .calendar-nav button:first-child {
-            background: #fff;
-            color: #718096;
-            border: 1px solid #e2e8f0;
-        }
-
-        .calendar-nav button:last-child {
-            background: linear-gradient(135deg, #dd6b20, #ed8936);
-            color: white;
-        }
-
+        /* Calendar & Log */
         .calendar-grid {
             display: grid;
             grid-template-columns: repeat(7, 1fr);
@@ -538,177 +273,49 @@
             text-align: center;
         }
 
-        .calendar-day-name {
-            font-size: 11px;
-            font-weight: 700;
-            color: #a0aec0;
-            padding: 8px 0;
-            text-transform: uppercase;
-        }
-
         .calendar-day {
             padding: 8px;
-            font-size: 13px;
-            color: #4a5568;
             border-radius: 10px;
             cursor: pointer;
-            height: 36px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            color: var(--text-main);
         }
 
         .calendar-day:hover {
-            background: #f7fafc;
-            color: #dd6b20;
-        }
-
-        .calendar-day.other-month {
-            color: #e2e8f0;
+            background: var(--hover);
         }
 
         .calendar-day.today {
-            background: linear-gradient(135deg, #dd6b20, #ed8936);
+            background: var(--primary-grad);
             color: white;
-            font-weight: 600;
-            box-shadow: 0 4px 10px rgba(221, 107, 32, 0.3);
-        }
-
-        /* Activity Log & Queries */
-        .message-list {
-            list-style: none;
         }
 
         .message-item {
             display: flex;
-            align-items: flex-start;
             gap: 16px;
             padding: 16px 0;
-            cursor: pointer;
-            border-bottom: 1px solid #f0f4f8;
+            border-bottom: 1px solid var(--border);
         }
 
-        .message-item:hover {
-            background: #fcfcfc;
-        }
-
-        .message-avatar {
-            width: 40px;
-            height: 40px;
-            border-radius: 12px;
+        .msg-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
             color: white;
-            font-size: 20px;
             flex-shrink: 0;
         }
 
-        .message-avatar.success {
-            background: #48bb78;
-        }
-
-        .message-avatar.warning {
-            background: #ed8936;
-        }
-
-        .message-avatar.danger {
-            background: #f56565;
-        }
-
-        .message-avatar.info {
-            background: #667eea;
-        }
-
-        .message-content h4 {
-            font-size: 14px;
-            font-weight: 600;
-            color: #2d3748;
-        }
-
-        .message-content p {
-            font-size: 12px;
-            color: #718096;
-        }
-
-        .query-section {
-            max-height: 250px;
-            overflow-y: auto;
-        }
-
-        .query-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 12px 0;
-            border-bottom: 1px solid #f7fafc;
-        }
-
-        .query-name {
-            flex: 1;
-            font-size: 13px;
-            color: #4a5568;
-            font-family: monospace;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .query-time {
-            font-size: 11px;
-            font-weight: 600;
-            color: #dd6b20;
-            background: #fffaf0;
-            padding: 4px 8px;
-            border-radius: 6px;
-        }
-
-        /* SQL Console & Universal Elements */
-        .sql-container {
-            display: grid;
-            grid-template-columns: 1fr 300px;
-            gap: 24px;
-            height: calc(100vh - 140px);
-        }
-
-        .code-editor {
-            background: #1a202c;
+        /* Form & Modal */
+        .form-input {
+            width: 100%;
+            padding: 12px;
             border-radius: 12px;
-            padding: 20px;
-            color: #68d391;
-            font-family: monospace;
-            height: 300px;
-            width: 100%;
-            border: none;
-            resize: none;
-            font-size: 14px;
-        }
-
-        .table-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 24px;
-        }
-
-        .results-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 14px;
-        }
-
-        .results-table th {
-            text-align: left;
-            padding: 12px;
-            background: #f7fafc;
-            border-bottom: 2px solid #e2e8f0;
-            color: #718096;
-            font-size: 12px;
-            text-transform: uppercase;
-        }
-
-        .results-table td {
-            padding: 12px;
-            border-bottom: 1px solid #e2e8f0;
+            border: 1px solid var(--border);
+            background: var(--bg-body);
+            color: var(--text-main);
+            margin-top: 8px;
         }
 
         .btn {
@@ -720,309 +327,270 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            transition: all 0.2s;
         }
 
         .btn-primary {
-            background: linear-gradient(135deg, #dd6b20, #ed8936);
+            background: var(--primary-grad);
             color: white;
         }
 
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 10px rgba(221, 107, 32, 0.2);
-        }
-
-        .btn-secondary {
-            background: #edf2f7;
-            color: #4a5568;
-        }
-
-        /* Modal */
         .modal-backdrop {
             position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
+            inset: 0;
             background: rgba(0, 0, 0, 0.5);
             backdrop-filter: blur(4px);
             display: none;
             align-items: center;
             justify-content: center;
             z-index: 100;
-            opacity: 0;
-            transition: opacity 0.3s;
         }
 
         .modal-backdrop.active {
             display: flex;
-            opacity: 1;
         }
 
         .modal {
-            background: #fff;
-            border-radius: 24px;
+            background: var(--bg-card);
             padding: 32px;
+            border-radius: 24px;
             width: 100%;
             max-width: 500px;
-            transform: translateY(20px);
-            transition: transform 0.3s;
         }
 
-        .modal-backdrop.active .modal {
-            transform: translateY(0);
-        }
-
-        .form-input,
-        .form-textarea {
+        /* Other */
+        .code-editor {
             width: 100%;
-            padding: 12px 16px;
-            border: 1.5px solid #e2e8f0;
+            height: 300px;
+            background: #1a202c;
+            color: #68d391;
+            padding: 20px;
             border-radius: 12px;
-            margin-top: 8px;
+            border: none;
+            font-family: monospace;
+        }
+
+        .table-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 24px;
         }
     </style>
 </head>
 
 <body>
     <div class="app-container">
-        <!-- Sidebar -->
         <aside class="sidebar">
             <div class="logo">
                 <div class="logo-icon"><i class="ri-database-2-fill"></i></div>
-                <div style="display: flex; flex-direction: column;">
-                    <span class="logo-text">MiniDB</span>
-                    <span style="font-size: 11px; color: #a0aec0; font-weight: 500;">v1.0.0 Premium</span>
+                <div>
+                    <h2 style="font-size: 20px; font-weight: 700; color: var(--text-main)">MiniDB</h2><span
+                        style="font-size: 12px; color: var(--text-light)">Premium Edition</span>
                 </div>
             </div>
-            <ul class="nav-menu">
-                <li class="nav-item"><a onclick="showView('dashboard')" class="nav-link active" id="nav-dashboard"><span
-                            class="nav-icon"><i class="ri-dashboard-line"></i></span><span>Dashboard</span></a></li>
-                <li class="nav-item"><a onclick="showView('tables')" class="nav-link" id="nav-tables"><span
-                            class="nav-icon"><i class="ri-table-line"></i></span><span>Tables</span></a></li>
-                <li class="nav-item"><a onclick="showView('sql')" class="nav-link" id="nav-sql"><span
-                            class="nav-icon"><i class="ri-terminal-box-line"></i></span><span>SQL Console</span></a>
-                </li>
-                <li class="nav-item"><a onclick="showView('history')" class="nav-link" id="nav-history"><span
-                            class="nav-icon"><i class="ri-history-line"></i></span><span>History</span></a></li>
-                <li class="nav-item"><a onclick="showView('settings')" class="nav-link" id="nav-settings"><span
-                            class="nav-icon"><i class="ri-settings-4-line"></i></span><span>Settings</span></a></li>
-            </ul>
+            <nav style="flex: 1">
+                <a onclick="showView('dashboard')" class="nav-link active" id="nav-dashboard"><i
+                        class="ri-dashboard-line"></i> Dashboard</a>
+                <a onclick="showView('tables')" class="nav-link" id="nav-tables"><i class="ri-table-line"></i>
+                    Tables</a>
+                <a onclick="showView('sql')" class="nav-link" id="nav-sql"><i class="ri-terminal-box-line"></i> SQL
+                    Console</a>
+                <a onclick="showView('history')" class="nav-link" id="nav-history"><i class="ri-history-line"></i>
+                    History</a>
+                <a onclick="showView('about')" class="nav-link" id="nav-about"><i class="ri-information-line"></i> About
+                    App</a>
+                <a onclick="showView('settings')" class="nav-link" id="nav-settings" style="margin-top: auto"><i
+                        class="ri-settings-4-line"></i> Settings</a>
+            </nav>
         </aside>
 
-        <!-- Main Content -->
         <main class="main-content">
-
-            <!-- VIEW: DASHBOARD (Restored Premium Components) -->
+            <!-- DASHBOARD -->
             <section id="view-dashboard" class="view-section active">
                 <div class="header">
-                    <div class="search-box">
-                        <i class="ri-search-line"></i>
-                        <input type="text" placeholder="Search tables, queries...">
-                    </div>
-                    <div class="header-actions">
-                        <button class="notification-btn"><i class="ri-notification-3-line"></i></button>
-                        <div class="user-avatar">AA</div>
-                    </div>
+                    <h1 style="font-size: 24px; font-weight: 700">Dashboard</h1>
+                    <div
+                        style="width: 40px; height: 40px; background: #667eea; border-radius: 12px; display:flex; align-items:center; justify-content:center; color:white; font-weight:600">
+                        AA</div>
                 </div>
-
                 <div class="dashboard-grid">
-                    <!-- Left: Stats -->
                     <div class="column-left">
-                        <div class="card database-card">
-                            <div class="db-header">
-                                <div class="db-icon tables"><i class="ri-table-2"></i></div>
-                                <div class="db-info">
-                                    <h3>Database Stats</h3>
-                                    <p>{{ tables|length }} tables • {{ total_rows }} records</p>
-                                </div>
-                            </div>
-                            <div class="badges">
-                                <span class="badge badge-outline"><i class="ri-hard-drive-line"></i> Local</span>
-                                <span class="badge badge-primary">Active</span>
-                            </div>
-                            <div class="progress-section">
-                                <div class="progress-label"><span>Storage Usage</span><span>{{ total_rows }} Rows</span>
-                                </div>
-                                <div class="progress-bar">
-                                    <div class="progress-fill" style="width: {{ (total_rows * 5)|int }}%"></div>
-                                </div>
-                            </div>
-                            <div class="tags">
-                                <span class="tag tag-blue">SQL</span><span class="tag tag-green">CRUD</span><span
-                                    class="tag tag-purple">JOIN</span>
-                            </div>
-                        </div>
-
-                        <div class="card">
-                            <div class="db-header">
-                                <div class="db-icon queries"><i class="ri-flashlight-fill"></i></div>
-                                <div class="db-info">
-                                    <h3>Recent Queries</h3>
-                                    <p>Last 5 executions</p>
-                                </div>
-                            </div>
-                            <div class="query-section">
-                                {% for query in recent_queries[:5] %}
-                                <div class="query-item">
-                                    <div class="query-icon"></div>
-                                    <span class="query-name" title="{{ query.sql }}">{{ query.sql }}</span>
-                                    <span class="query-time">{{ query.duration }}</span>
-                                </div>
-                                {% endfor %}
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Middle: Tasks -->
-                    <div class="column-middle">
                         <div class="card">
                             <div class="card-header">
-                                <div>
-                                    <h2 class="card-title">My Tasks</h2>
-                                    <p class="card-subtitle">({{ tasks|length }} active items)</p>
-                                </div>
-                                <button class="btn btn-primary" onclick="openModal()"
-                                    style="padding: 8px 16px; font-size: 12px;"><i class="ri-add-line"></i> Add</button>
-                            </div>
-                            <ul class="task-list">
-                                {% for task in tasks %}
-                                <li class="task-item">
-                                    <span class="task-number">{{ "%02d" | format(loop.index) }}</span>
-                                    <div class="task-content">
-                                        <div class="task-title {% if task.completed %}completed{% endif %}">{{
-                                            task.title }}</div>
-                                        <div class="task-meta">
-                                            <span class="task-meta-item">{% if task.priority == 3 %}<span
-                                                    style="color:#c53030">High</span>{% elif task.priority == 2 %}<span
-                                                    style="color:#dd6b20">Med</span>{% else %}Low{% endif %}</span>
-                                        </div>
+                                <div style="display:flex; gap:16px; align-items:center;">
+                                    <div
+                                        style="width:50px; height:50px; background:rgba(49, 151, 149, 0.1); border-radius:12px; display:flex; align-items:center; justify-content:center; color:#319795; font-size:24px">
+                                        <i class="ri-database-2-line"></i></div>
+                                    <div>
+                                        <h3>Database Status</h3>
+                                        <p style="font-size:12px; color:var(--text-light)">{{ tables|length }} Tables •
+                                            {{ total_rows }} Records</p>
                                     </div>
-                                    <form action="/tasks/{{ task.id }}/toggle" method="POST" style="display:contents">
-                                        <button class="task-check {% if task.completed %}checked{% endif %}">{% if
-                                            task.completed %}<i class="ri-check-line"></i>{% endif %}</button>
-                                    </form>
-                                </li>
-                                {% endfor %}
-                            </ul>
+                                </div>
+                                <span class="badge badge-outline"
+                                    style="color:#38a169; border-color:#38a169">Healthy</span>
+                            </div>
+                            <div style="margin-top:16px">
+                                <div
+                                    style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:8px">
+                                    <span>Storage</span><span>{{ (total_rows * 2) }}%</span></div>
+                                <div style="height:6px; background:var(--border); border-radius:3px; overflow:hidden">
+                                    <div style="width:{{ (total_rows * 2) }}%; height:100%; background:#38a169"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card" style="margin-bottom:0">
+                            <h3><i class="ri-flashlight-line" style="color:#ecc94b"></i> Recent Queries</h3>
+                            {% for query in recent_queries[:4] %}
+                            <div
+                                style="display:flex; justify-content:space-between; font-size:13px; padding:12px 0; border-bottom:1px solid var(--border)">
+                                <span
+                                    style="font-family:monospace; color:var(--text-light); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:200px">{{
+                                    query.sql }}</span>
+                                <span style="font-weight:600; color:var(--primary)">{{ query.duration }}</span>
+                            </div>
+                            {% endfor %}
                         </div>
                     </div>
-
-                    <!-- Right: Calendar & Log -->
+                    <div class="column-middle">
+                        <div class="card" style="height:100%">
+                            <div class="card-header">
+                                <h3>Priority Tasks</h3><span class="badge badge-outline">{{ tasks|length }}
+                                    Pending</span>
+                            </div>
+                            {% for task in tasks %}
+                            <div class="task-item">
+                                <form action="/tasks/{{ task.id }}/toggle" method="POST" style="margin:0"><button
+                                        class="task-check {% if task.completed %}checked{% endif %}"><i
+                                            class="ri-check-line"></i></button></form>
+                                <div style="flex:1">
+                                    <div
+                                        style="font-weight:500; {% if task.completed %}text-decoration:line-through; color:var(--text-light){% endif %}">
+                                        {{ task.title }}</div>
+                                    <div style="font-size:11px; color:var(--text-light)">{{ task.description or "No
+                                        description" }}</div>
+                                </div>
+                                <span class="badge" style="background:rgba(221, 107, 32, 0.1); color:var(--primary)">{%
+                                    if task.priority==3 %}HIGH{% elif task.priority==2 %}MED{% else %}LOW{% endif
+                                    %}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
                     <div class="column-right">
                         <div class="card">
-                            <div class="calendar-header">
-                                <span class="calendar-title">{{ calendar.month }}</span>
-                                <div class="calendar-nav"><button><i
-                                            class="ri-arrow-left-s-line"></i></button><button><i
-                                            class="ri-arrow-right-s-line"></i></button></div>
+                            <div class="card-header">
+                                <h3>{{ calendar.month }}</h3>
+                                <div style="display:flex; gap:4px"><i class="ri-arrow-left-s-line"></i><i
+                                        class="ri-arrow-right-s-line"></i></div>
                             </div>
                             <div class="calendar-grid">
-                                <span class="calendar-day-name">M</span><span class="calendar-day-name">T</span><span
-                                    class="calendar-day-name">W</span><span class="calendar-day-name">T</span><span
-                                    class="calendar-day-name">F</span><span class="calendar-day-name">S</span><span
-                                    class="calendar-day-name">S</span>
-                                {% for week in calendar.weeks %}{% for day in week %}
-                                {% if day == 0 %}<span class="calendar-day other-month"></span>
-                                {% else %}<span class="calendar-day {% if day == calendar.today %}today{% endif %}">{{
-                                    day }}</span>{% endif %}
-                                {% endfor %}{% endfor %}
+                                {% for d in ["M","T","W","T","F","S","S"] %}<span
+                                    style="font-size:11px; font-weight:700; color:var(--text-light)">{{ d }}</span>{%
+                                endfor %}
+                                {% for w in calendar.weeks %}{% for d in w %}{% if d == 0 %}<span
+                                    style="opacity:0">0</span>{% else %}<div
+                                    class="calendar-day {% if d == calendar.today %}today{% endif %}">{{ d }}</div>{%
+                                endif %}{% endfor %}{% endfor %}
                             </div>
                         </div>
-                        <div class="card">
-                            <div class="card-header">
-                                <h2 class="card-title">Activity Log</h2>
-                            </div>
-                            <ul class="message-list">
-                                {% for log in activity_log[:5] %}
-                                <li class="message-item">
-                                    <div class="message-avatar {{ log.type }}">
-                                        {% if log.type == 'success' %}<i class="ri-checkbox-circle-line"></i>{% elif
-                                        log.type == 'danger' %}<i class="ri-delete-bin-line"></i>{% else %}<i
-                                            class="ri-information-line"></i>{% endif %}
+                        <div class="card" style="margin-bottom:0">
+                            <h3>Activity Log</h3>
+                            <div style="max-height:200px; overflow-y:auto">
+                                {% for log in activity_log[:10] %}
+                                <div class="message-item">
+                                    <div class="msg-icon"
+                                        style="background:{% if log.type=='success' %}#48bb78{% elif log.type=='danger' %}#f56565{% else %}#4299e1{% endif %}">
+                                        <i
+                                            class="ri-{% if log.type=='success' %}check{% elif log.type=='danger' %}close{% else %}information{% endif %}-line"></i>
                                     </div>
-                                    <div class="message-content">
-                                        <h4>{{ log.action }}</h4>
-                                        <p>{{ log.details }}</p>
+                                    <div>
+                                        <div style="font-size:13px; font-weight:600">{{ log.action }}</div>
+                                        <div style="font-size:11px; color:var(--text-light)">{{ log.details }} • {{
+                                            log.time }}</div>
                                     </div>
-                                </li>
+                                </div>
                                 {% endfor %}
-                            </ul>
+                            </div>
                         </div>
                     </div>
                 </div>
+                <!-- FAB -->
+                <button class="fab" onclick="openModal()"><i class="ri-add-line"></i></button>
             </section>
 
-            <!-- VIEW: TABLES -->
+            <!-- TABLES -->
             <section id="view-tables" class="view-section">
-                <div class="header">
-                    <h1 class="page-title">Database Tables</h1>
-                </div>
+                <h1 style="margin-bottom:24px">Schema Inspector</h1>
                 <div class="table-grid">
                     {% for table in tables %}
-                    <div class="card">
+                    <div class="card table-card">
                         <div class="card-header">
-                            <div style="font-weight: 700;">{{ table.name }} <span
-                                    style="font-weight:400; color:#a0aec0">({{ table.rows }} rows)</span></div>
+                            <div style="font-size:18px; font-weight:700"><i class="ri-table-2-line"
+                                    style="color:var(--primary); margin-right:8px"></i> {{ table.name }}</div>
+                            <span class="badge badge-outline">{{ table.rows }} Rows</span>
                         </div>
-                        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px;">
-                            {% for col in table.columns %}<span class="badge badge-outline">{{ col.name }}</span>{%
-                            endfor %}
+                        <div style="margin-bottom:20px; flex:1">
+                            {% for col in table.columns %}
+                            <div
+                                style="font-size:13px; padding:4px 0; border-bottom:1px dashed var(--border); display:flex; justify-content:space-between">
+                                <span style="font-family:monospace">{{ col.name }}</span>
+                                <span style="color:var(--text-light)">{{ col.type }} {% if col.primary_key %}PK{% endif
+                                    %}</span>
+                            </div>
+                            {% endfor %}
                         </div>
-                        <button class="btn btn-secondary" style="width:100%"
-                            onclick="queryTable('{{ table.name }}')">Browse Data</button>
+                        <button class="btn" style="background:var(--bg-body); color:var(--text-main); width:100%"
+                            onclick="queryTable('{{ table.name }}')">View Data</button>
                     </div>
                     {% endfor %}
                 </div>
             </section>
 
-            <!-- VIEW: SQL -->
+            <!-- SQL -->
             <section id="view-sql" class="view-section">
-                <div class="header">
-                    <h1 class="page-title">SQL Console</h1>
-                    <div style="display:flex; gap:8px"><button class="btn btn-primary" onclick="runQuery()"><i
-                                class="ri-play-fill"></i> Run</button><button class="btn btn-secondary"
-                            onclick="clearQuery()">Clear</button></div>
-                </div>
-                <div class="sql-container">
-                    <div style="display:flex; flex-direction:column; gap:20px;">
+                <h1>SQL Interpreter</h1>
+                <div style="display:grid; grid-template-columns:1fr 280px; gap:24px; margin-top:24px">
+                    <div>
                         <textarea id="sqlInput" class="code-editor"
                             placeholder="SELECT * FROM tasks;">SELECT * FROM tasks;</textarea>
-                        <div id="queryResults" class="card" style="flex:1; overflow:auto;">
-                            <div style="text-align:center; padding:40px; color:#a0aec0">Results will appear here</div>
+                        <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:12px">
+                            <button class="btn" onclick="document.getElementById('sqlInput').value=''">Clear</button>
+                            <button class="btn btn-primary" onclick="runQuery()">Execute Query</button>
                         </div>
+                        <div id="queryResults" style="margin-top:24px; overflow-x:auto"></div>
                     </div>
-                    <div class="card" style="height:fit-content">
-                        <h3>Schema Reference</h3>
-                        {% for table in tables %}
-                        <div style="margin-top:12px; cursor:pointer; color:var(--primary)"
-                            onclick="queryTable('{{ table.name }}')">{{ table.name }}</div>
-                        {% endfor %}
+                    <div class="card">
+                        <h3>Quick Reference</h3>
+                        <div style="font-size:12px; line-height:2; color:var(--text-light); margin-top:12px">
+                            <div><code style="color:#d53f8c">SELECT</code> * FROM table</div>
+                            <div><code style="color:#805ad5">INSERT</code> INTO table VALUES...</div>
+                            <div><code style="color:#3182ce">UPDATE</code> table SET col=val</div>
+                            <div><code style="color:#e53e3e">DELETE</code> FROM table WHERE...</div>
+                        </div>
                     </div>
                 </div>
             </section>
 
-            <!-- VIEW: HISTORY -->
+            <!-- HISTORY -->
             <section id="view-history" class="view-section">
-                <div class="header">
-                    <h1 class="page-title">Query History</h1>
-                </div>
-                <div class="card">
-                    <table class="results-table">
+                <h1>Execution History</h1>
+                <div class="card" style="margin-top:24px">
+                    <table style="width:100%; border-collapse:collapse; font-size:14px">
                         <thead>
-                            <tr>
+                            <tr style="text-align:left; color:var(--text-light)">
                                 <th>Time</th>
+                                <th>Success</th>
                                 <th>Query</th>
                                 <th>Duration</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {% for query in recent_queries %}
-                            <tr>
-                                <td>{{ query.timestamp.strftime('%H:%M:%S') }}</td>
-                                <td style="font-family:monospace">{{ query.sql }}</td>
-                                <td>{{ query.duration }}</td>
+                            {% for q in recent_queries %}
+                            <tr style="border-bottom:1px solid var(--border)">
+                                <td style="padding:16px 0">{{ q.timestamp.strftime('%H:%M:%S') }}</td>
+                                <td><span style="color:#48bb78">●</span></td>
+                                <td style="font-family:monospace; color:var(--primary)">{{ q.sql }}</td>
+                                <td>{{ q.duration }}</td>
                             </tr>
                             {% endfor %}
                         </tbody>
@@ -1030,86 +598,129 @@
                 </div>
             </section>
 
-            <!-- VIEW: SETTINGS -->
-            <section id="view-settings" class="view-section">
-                <div class="header">
-                    <h1 class="page-title">Settings</h1>
-                </div>
-                <div class="card" style="max-width:600px">
-                    <div style="padding-bottom:20px; border-bottom:1px solid #e2e8f0; margin-bottom:20px">
-                        <h3>Actions</h3>
-                        <div style="margin-top:12px; display:flex; gap:12px">
-                            <button class="btn" style="background:#fed7d7; color:#c53030">Reset DB</button>
+            <!-- ABOUT -->
+            <section id="view-about" class="view-section">
+                <div style="max-width:600px; margin:0 auto; text-align:center; padding-top:40px">
+                    <div
+                        style="width:80px; height:80px; background:var(--primary-grad); border-radius:24px; display:inline-flex; align-items:center; justify-content:center; color:white; font-size:40px; margin-bottom:24px">
+                        <i class="ri-database-2-fill"></i></div>
+                    <h1>MiniDB v1.0</h1>
+                    <p style="color:var(--text-light); margin-bottom:40px">A lightweight, educational Relational
+                        Database Management System built for the Pesapal Junior Dev Challenge 2026.</p>
+
+                    <div style="text-align:left; display:grid; grid-template-columns:1fr 1fr; gap:24px">
+                        <div class="card">
+                            <h3><i class="ri-code-s-slash-line"></i> Features</h3>
+                            <ul
+                                style="margin-left:20px; margin-top:12px; color:var(--text-light); font-size:14px; line-height:1.6">
+                                <li>Custom SQL Parser & Tokenizer</li>
+                                <li>B-Tree like Indexing</li>
+                                <li>Persistent JSON Storage</li>
+                                <li>JOINs & Aggregations</li>
+                            </ul>
                         </div>
-                    </div>
-                    <div>
-                        <h3>Theme</h3>
-                        <div style="margin-top:12px; display:flex; gap:12px"><button class="btn"
-                                style="background:#2d3748; color:white">Dark</button><button
-                                class="btn btn-secondary">Light</button></div>
+                        <div class="card">
+                            <h3><i class="ri-user-star-line"></i> Developer</h3>
+                            <p style="margin-top:12px; font-size:14px; color:var(--text-light)">Created by
+                                <strong>Ambooka</strong></p>
+                            <p style="font-size:12px; margin-top:8px">Built with Python, FastAPI, and Vanilla JS.</p>
+                        </div>
                     </div>
                 </div>
             </section>
 
+            <!-- SETTINGS -->
+            <section id="view-settings" class="view-section">
+                <h1>Settings & Preferences</h1>
+                <div class="card" style="max-width:600px; margin-top:24px">
+                    <div style="padding-bottom:24px; border-bottom:1px solid var(--border)">
+                        <h3>Appearance</h3>
+                        <p style="font-size:12px; color:var(--text-light); margin-bottom:16px">Customize how the
+                            dashboard looks.</p>
+                        <div style="display:flex; gap:12px">
+                            <button class="btn" onclick="setTheme('light')" style="background:#e2e8f0; color:#2d3748"><i
+                                    class="ri-sun-line"></i> Light</button>
+                            <button class="btn" onclick="setTheme('dark')" style="background:#2d3748; color:white"><i
+                                    class="ri-moon-line"></i> Dark</button>
+                        </div>
+                    </div>
+                    <div style="padding-top:24px">
+                        <h3 style="color:#e53e3e">Danger Zone</h3>
+                        <p style="font-size:12px; color:var(--text-light); margin-bottom:16px">Irreversible actions.</p>
+                        <form action="/api/reset" method="POST"
+                            onsubmit="return confirm('Are you sure you want to wipe the database?');">
+                            <button class="btn" style="background:#fee2e2; color:#c53030; width:100%">Reset Database to
+                                Factory Defaults</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
         </main>
     </div>
 
-    <!-- Add Task Modal -->
+    <!-- MODAL -->
     <div id="addTaskModal" class="modal-backdrop">
         <div class="modal">
-            <div class="card-header">
-                <h3 style="font-size:20px">Add Task</h3><button onclick="closeModal()"
-                    style="border:none; bg:none; cursor:pointer"><i class="ri-close-line"></i></button>
-            </div>
+            <h2 style="margin-bottom:24px">Add New Task</h2>
             <form action="/tasks/add" method="POST">
-                <div style="margin-bottom:16px"><label>Title</label><input name="title" class="form-input" required>
+                <label style="font-size:12px; font-weight:700">TITLE</label>
+                <input name="title" class="form-input" required placeholder="What needs doing?">
+                <label style="font-size:12px; font-weight:700; margin-top:16px; display:block">PRIORITY</label>
+                <div style="display:flex; gap:12px; margin-top:8px">
+                    <label><input type="radio" name="priority" value="1"> Low</label>
+                    <label><input type="radio" name="priority" value="2" checked> Medium</label>
+                    <label><input type="radio" name="priority" value="3"> High</label>
                 </div>
-                <div style="margin-bottom:16px"><label>Description</label><textarea name="description"
-                        class="form-input"></textarea></div>
-                <div style="margin-bottom:24px"><label>Priority</label>
-                    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:8px">
-                        <label><input type="radio" name="priority" value="1"> Low</label>
-                        <label><input type="radio" name="priority" value="2" checked> Med</label>
-                        <label><input type="radio" name="priority" value="3"> High</label>
-                    </div>
+                <div style="margin-top:32px; display:flex; justify-content:flex-end; gap:12px">
+                    <button type="button" class="btn" style="background:transparent; border:1px solid var(--border)"
+                        onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Task</button>
                 </div>
-                <div style="text-align:right"><button type="submit" class="btn btn-primary">Create</button></div>
             </form>
         </div>
     </div>
 
     <script>
+        // SPA Routing
         function showView(view) {
             document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
             document.getElementById('view-' + view).classList.add('active');
             document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
-            document.getElementById('nav-' + view).classList.add('active');
+            document.getElementById('nav-' + view)?.classList.add('active');
             window.location.hash = view;
         }
         if (window.location.hash) showView(window.location.hash.substring(1));
 
+        // Modal
         function openModal() { document.getElementById('addTaskModal').classList.add('active'); }
         function closeModal() { document.getElementById('addTaskModal').classList.remove('active'); }
 
+        // Theme
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+        }
+        if (localStorage.getItem('theme')) setTheme(localStorage.getItem('theme'));
+
+        // SQL Execution
         async function runQuery() {
             const sql = document.getElementById('sqlInput').value;
             const container = document.getElementById('queryResults');
             const data = new FormData(); data.append('sql', sql);
-            container.innerHTML = 'Running...';
+            container.innerHTML = '<div style="padding:20px; text-align:center; color:var(--text-light)">Running...</div>';
             try {
                 const res = await fetch('/api/sql', { method: 'POST', body: data });
                 const json = await res.json();
-                if (!json.success) { container.innerHTML = `<div style="color:red">Error: ${json.message}</div>`; return; }
-                let html = '<table class="results-table"><thead><tr>';
-                json.columns.forEach(c => html += `<th>${c}</th>`);
+                if (!json.success) { container.innerHTML = `<div style="padding:16px; background:#fff5f5; color:#c53030; border-radius:12px">Error: ${json.message}</div>`; return; }
+                let html = '<table class="results-table" style="width:100%; border-collapse:collapse"><thead><tr style="background:var(--bg-body)">';
+                json.columns.forEach(c => html += `<th style="padding:12px; text-align:left; font-size:12px">${c}</th>`);
                 html += '</tr></thead><tbody>';
-                json.rows.forEach(r => { html += '<tr>'; json.columns.forEach(c => html += `<td>${r[c]}</td>`); html += '</tr>'; });
+                json.rows.forEach(r => { html += '<tr style="border-bottom:1px solid var(--border)">'; json.columns.forEach(c => html += `<td style="padding:12px">${r[c]}</td>`); html += '</tr>'; });
                 html += '</tbody></table>';
                 container.innerHTML = html;
             } catch (e) { container.innerHTML = e; }
         }
         function queryTable(name) { document.getElementById('sqlInput').value = `SELECT * FROM ${name};`; showView('sql'); runQuery(); }
-        function clearQuery() { document.getElementById('sqlInput').value = ''; }
     </script>
 </body>
 

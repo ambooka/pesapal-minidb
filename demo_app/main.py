@@ -51,21 +51,65 @@ import calendar
 
 # Global in-memory storage for recent activity (simple persistence for demo)
 # In a real app, this would be a table in MiniDB
-ACTIVITY_LOG = []
+# Load logs from file or init
+LOG_FILE = Path(__file__).parent / "data" / "activity_log.json"
+import json
+
+def load_logs():
+    if LOG_FILE.exists():
+        try:
+            with open(LOG_FILE, "r") as f:
+                return json.load(f)
+        except:
+            return []
+    return []
+
+def save_logs():
+    with open(LOG_FILE, "w") as f:
+        json.dump(ACTIVITY_LOG, f, default=str)
+
+ACTIVITY_LOG = load_logs()
 RECENT_QUERIES = []
 
 def log_activity(action: str, details: str, icon_type: str = "info"):
     """Log an activity."""
-    ACTIVITY_LOG.insert(0, {
+    entry = {
         "action": action,
         "details": details,
         "time": datetime.now().strftime("%H:%M"),
-        "timestamp": datetime.now(),
+        "timestamp": datetime.now().isoformat(),
         "type": icon_type
-    })
-    # Keep last 20 logs
-    if len(ACTIVITY_LOG) > 20:
+    }
+    ACTIVITY_LOG.insert(0, entry)
+    # Keep last 50 logs
+    if len(ACTIVITY_LOG) > 50:
         ACTIVITY_LOG.pop()
+    save_logs()
+
+@app.post("/api/reset")
+async def reset_database():
+    """Reset the database to initial state."""
+    global ACTIVITY_LOG
+    # Drop all tables
+    for name in db.table_names():
+        db.drop_table(name)
+    
+    # Re-create tasks
+    columns = [
+        Column("id", DataType.INTEGER, primary_key=True),
+        Column("title", DataType.TEXT),
+        Column("description", DataType.TEXT, nullable=True),
+        Column("completed", DataType.BOOLEAN),
+        Column("priority", DataType.INTEGER),
+    ]
+    db.create_table("tasks", columns)
+    db.save()
+    
+    # Clear logs
+    ACTIVITY_LOG = []
+    log_activity("System Reset", "Database cleared and re-initialized", "warning")
+    
+    return RedirectResponse(url="/", status_code=303)
 
 def log_query(query: str, duration: float):
     """Log a recent query."""
