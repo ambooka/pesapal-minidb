@@ -1,137 +1,132 @@
-# MiniDB - Simple RDBMS
+# MiniDB - Premium RDBMS & Dashboard
 
-A minimal relational database management system built for the Pesapal Junior Dev Challenge '26.
+![MiniDB Banner](https://placehold.co/1200x400/dd6b20/ffffff?text=MiniDB+Premium+Dashboard)
 
-## Features
+A robust, educational Relational Database Management System built for the **Pesapal Junior Dev Challenge 2026**.
+Now featuring a **Premium Single-Page Application (SPA)** dashboard for real-time management.
 
-- **SQL Parser**: CREATE TABLE, INSERT, SELECT, UPDATE, DELETE
-- **WHERE Clauses**: Filter with conditions (=, !=, <, >, <=, >=)
-- **JOIN Support**: INNER JOIN between tables
-- **Indexing**: Primary key and unique constraint enforcement
-- **Persistence**: JSON-based file storage
-- **Interactive REPL**: Command-line interface with dot commands
-- **Demo Web App**: FastAPI-based task manager
+## 🌟 Key Features
 
-## Quick Start
+### Core Database Engine
+- **Custom SQL Parser**: Hand-written recursive descent parser for robust SQL support.
+- **B-Tree Indexing**: Efficient primary key and unique constraint enforcement.
+- **Persistent Storage**: Valid JSON-based persistence ensuring data survives restarts.
+- **Advanced Querying**:
+    - `INNER JOIN` support across tables.
+    - `LIKE` operator for pattern matching (regex-powered).
+    - Complex `WHERE` clauses with nested conditions.
 
-```bash
-# Install dependencies
-pip install -r requirements.txt
+### 🚀 Premium Dashboard (SPA)
+The new web interface is a fully responsive Single-Page Application:
+- **Instant Navigation**: Switch between Dashboard, Tables, SQL Console, and Settings without page reloads.
+- **Real-Time Analytics**:
+    - **Activity Log**: Watch database operations (INSERT, DELETE, etc.) happen in real-time.
+    - **Storage Stats**: Visual progress bars and row counts.
+- **Interactive SQL Console**: Terminal-like experience with command history and tabular results.
+- **Theme Support**: Built-in 🌙 **Dark Mode** and ☀️ **Light Mode**.
+- **Task Manager**: A built-in demo app showing CRUD operations with a "To-Do" UI.
 
-# Run the REPL
-python main.py
+---
 
-# Run the demo web app
-uvicorn demo_app.main:app --reload
-```
+## 📸 Visual Tour
 
-## REPL Usage
+### 1. The Dashboard
+*Add a screenshot here showing the 3-column layout with Stats, Task List, and Calendar.*
+`![Dashboard Screenshot](docs/dashboard.png)`
 
+### 2. SQL Console
+*Add a screenshot here showing the terminal executing a query.*
+`![SQL Console Screenshot](docs/sql_console.png)`
+
+### 3. Interactive Schema
+*Add a screenshot here showing the Tables card view.*
+`![Tables Screenshot](docs/tables.png)`
+
+---
+
+## 🚀 Quick Start
+
+### Local Development
+
+1. **Install Dependencies**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+2. **Run the Dashboard (Recommended)**
+   ```bash
+   uvicorn demo_app.main:app --reload --port 8080
+   ```
+   Visit: [http://localhost:8080](http://localhost:8080)
+
+3. **Run the CLI REPL**
+   ```bash
+   python main.py
+   ```
+   Try: `MiniDB> SELECT * FROM tasks;`
+
+---
+
+## ☁️ Deployment Ready
+
+MiniDB is configured for standard Python hosting (Heroku, Render, DigitalOcean).
+
+1. **Procfile Included**: `web: gunicorn demo_app.main:app ...`
+2. **Dependencies Frozen**: All requirements in `requirements.txt`.
+3. **Environment**: Handles port binding automatically.
+
+**Deploy to Render/Heroku:**
+1. Connect GitHub repo.
+2. Select "Web Service".
+3. Build Command: `pip install -r requirements.txt`
+4. Start Command: `gunicorn demo_app.main:app -w 4 -k uvicorn.workers.UvicornWorker`
+
+---
+
+## 🛠 Supported SQL Syntax
+
+### Operations
 ```sql
-MiniDB> CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, email TEXT UNIQUE);
-Table 'users' created.
+CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT UNIQUE, active BOOLEAN);
 
-MiniDB> INSERT INTO users VALUES (1, 'Alice', 'alice@example.com');
-1 row inserted.
+INSERT INTO users VALUES (1, 'Alice', TRUE);
 
-MiniDB> SELECT * FROM users;
-+----+-------+-------------------+
-| id | name  | email             |
-+----+-------+-------------------+
-| 1  | Alice | alice@example.com |
-+----+-------+-------------------+
+SELECT * FROM users WHERE name LIKE 'Al%';
 
-MiniDB> .tables
-users
+UPDATE users SET active = FALSE WHERE id = 1;
 
-MiniDB> .exit
-```
+DELETE FROM users WHERE id = 1;
 
-## Supported SQL
-
-### Data Definition
-```sql
-CREATE TABLE table_name (
-    column1 TYPE [PRIMARY KEY],
-    column2 TYPE [UNIQUE],
-    ...
-);
-
-DROP TABLE table_name;
-```
-
-### Data Manipulation
-```sql
-INSERT INTO table_name VALUES (val1, val2, ...);
-INSERT INTO table_name (col1, col2) VALUES (val1, val2);
-
-SELECT * FROM table_name;
-SELECT col1, col2 FROM table_name WHERE condition;
-
-UPDATE table_name SET col1 = val1 WHERE condition;
-
-DELETE FROM table_name WHERE condition;
+DROP TABLE users;
 ```
 
 ### Joins
 ```sql
-SELECT t1.col, t2.col 
-FROM table1 t1 
-JOIN table2 t2 ON t1.id = t2.foreign_id;
+SELECT users.name, orders.total 
+FROM users 
+JOIN orders ON users.id = orders.user_id;
 ```
 
-## Data Types
+---
 
-| Type    | Description        |
-|---------|-------------------|
-| INTEGER | Whole numbers      |
-| TEXT    | Strings            |
-| REAL    | Floating point     |
-| BOOLEAN | TRUE/FALSE         |
+## 📁 Project Structure
 
-## Architecture
-
-```
-┌─────────────────────────────────┐
-│         REPL / API              │
-├─────────────────────────────────┤
-│        SQL Parser               │
-│   (Tokenizer → Parser → AST)    │
-├─────────────────────────────────┤
-│       Query Executor            │
-├─────────────────────────────────┤
-│       Storage Engine            │
-│  (Tables, Indexes, Persistence) │
-└─────────────────────────────────┘
-```
-
-## Project Structure
-
-```
+```bash
 pesapal-minidb/
-├── minidb/
-│   ├── __init__.py
-│   ├── tokenizer.py    # SQL tokenization
-│   ├── parser.py       # SQL parsing to AST
-│   ├── executor.py     # Query execution
-│   ├── storage.py      # Table/database storage
-│   ├── types.py        # Data type definitions
-│   └── repl.py         # Interactive REPL
-├── demo_app/
-│   ├── main.py         # FastAPI application
-│   ├── templates/      # HTML templates
-│   └── static/         # CSS/JS assets
-├── tests/
-│   └── test_minidb.py  # Test suite
-├── main.py             # REPL entry point
-├── requirements.txt
-└── README.md
+├── minidb/             # Core Database Engine
+│   ├── tokenizer.py    # Lexical Analysis
+│   ├── parser.py       # AST Generation
+│   ├── executor.py     # Query Execution Logic
+│   └── storage.py      # B-Tree & Persistence
+├── demo_app/           # Premium Web Dashboard
+│   ├── main.py         # FastAPI Backend
+│   └── templates/      # SPA HTML/JS
+├── data/               # Persistent Storage
+├── tests/              # Pytest Suite
+├── Procfile            # Deployment Config
+└── main.py             # CLI Entry Point
 ```
 
 ## Author
-
-Abdulrahman Ambooka - [GitHub](https://github.com/ambooka)
-
-## License
-
-MIT License
+**Abdulrahman Ambooka**  
+Built with ❤️ for Pesapal.

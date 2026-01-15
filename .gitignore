@@ -45,3 +45,9 @@ Thumbs.db
 .pytest_cache/
 .coverage
 htmlcov/
+
+*.json
+__pycache__/
+*.pyc
+.env
+server.log
