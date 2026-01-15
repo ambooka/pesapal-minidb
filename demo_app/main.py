@@ -1,7 +1,7 @@
 """
 MiniDB Demo Web Application
 
-A simple task manager that demonstrates CRUD operations using MiniDB.
+A task manager dashboard that demonstrates CRUD operations using MiniDB.
 """
 
 from fastapi import FastAPI, Request, Form, HTTPException
@@ -19,7 +19,7 @@ from minidb.parser import Parser, ParseError
 from minidb.executor import Executor
 from minidb.types import Column, DataType
 
-app = FastAPI(title="MiniDB Demo - Task Manager")
+app = FastAPI(title="MiniDB Demo - Task Manager Dashboard")
 
 # Setup templates
 templates_dir = Path(__file__).parent / "templates"
@@ -53,9 +53,42 @@ def execute_sql(sql: str):
         raise HTTPException(status_code=400, detail=str(e))
 
 
+def get_table_info():
+    """Get information about all tables."""
+    table_info = []
+    for name in db.table_names():
+        table = db.get_table(name)
+        if table:
+            columns_info = []
+            for col in table.columns:
+                columns_info.append({
+                    "name": col.name,
+                    "type": col.data_type.value,
+                    "primary_key": col.primary_key,
+                    "unique": col.unique,
+                    "nullable": col.nullable
+                })
+            table_info.append({
+                "name": name,
+                "rows": table.count(),
+                "columns": columns_info
+            })
+    return table_info
+
+
+def get_total_rows():
+    """Get total row count across all tables."""
+    total = 0
+    for name in db.table_names():
+        table = db.get_table(name)
+        if table:
+            total += table.count()
+    return total
+
+
 @app.get("/", response_class=HTMLResponse)
 async def home(request: Request):
-    """Home page - list all tasks."""
+    """Home page - dashboard view."""
     result = execute_sql("SELECT * FROM tasks;")
     tasks = result.rows if result.success else []
     
@@ -65,6 +98,8 @@ async def home(request: Request):
     return templates.TemplateResponse("index.html", {
         "request": request,
         "tasks": tasks,
+        "tables": get_table_info(),
+        "total_rows": get_total_rows(),
         "message": None
     })
 
@@ -129,6 +164,11 @@ async def sql_console(request: Request, query: str = ""):
             result = execute_sql(query)
             if not result.success:
                 error = result.message
+            else:
+                # Save database after any successful query
+                db.save()
+        except HTTPException as e:
+            error = e.detail
         except Exception as e:
             error = str(e)
     
@@ -136,33 +176,71 @@ async def sql_console(request: Request, query: str = ""):
         "request": request,
         "query": query,
         "result": result,
-        "error": error
+        "error": error,
+        "tables": get_table_info()
     })
 
 
+@app.get("/tables", response_class=HTMLResponse)
+async def tables_page(request: Request):
+    """Tables management page."""
+    return templates.TemplateResponse("index.html", {
+        "request": request,
+        "tasks": [],
+        "tables": get_table_info(),
+        "total_rows": get_total_rows(),
+        "message": None
+    })
+
+
+# API Endpoints
 @app.get("/api/tables")
-async def list_tables():
+async def api_list_tables():
     """API: List all tables."""
-    return {"tables": db.table_names()}
+    return {"tables": get_table_info()}
 
 
 @app.get("/api/tasks")
-async def list_tasks():
+async def api_list_tasks():
     """API: List all tasks."""
     result = execute_sql("SELECT * FROM tasks;")
     return {"tasks": result.rows if result.success else []}
 
 
 @app.post("/api/sql")
-async def execute_raw_sql(sql: str = Form(...)):
+async def api_execute_sql(sql: str = Form(...)):
     """API: Execute raw SQL."""
-    result = execute_sql(sql)
+    try:
+        result = execute_sql(sql)
+        db.save()
+        return {
+            "success": result.success,
+            "message": result.message,
+            "rows": result.rows,
+            "columns": result.columns,
+            "row_count": result.row_count
+        }
+    except HTTPException as e:
+        return {
+            "success": False,
+            "message": e.detail,
+            "rows": [],
+            "columns": [],
+            "row_count": 0
+        }
+
+
+@app.get("/api/schema/{table_name}")
+async def api_get_schema(table_name: str):
+    """API: Get table schema."""
+    table = db.get_table(table_name)
+    if not table:
+        raise HTTPException(status_code=404, detail="Table not found")
+    
     return {
-        "success": result.success,
-        "message": result.message,
-        "rows": result.rows,
-        "columns": result.columns,
-        "row_count": result.row_count
+        "name": table.name,
+        "columns": [col.to_dict() for col in table.columns],
+        "row_count": table.count()
     }
 
 
